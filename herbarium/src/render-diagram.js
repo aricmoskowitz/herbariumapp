@@ -46,14 +46,15 @@
 
     if (node.children && node.children.length) {
       const inner = node.children.map((child) => renderNode(child, depth + 1, accent)).join('');
-      return `${eventsHtml}<div class="ph-group" id="diag-${esc(node.id)}" style="--depth:${depth};${accent ? `--accent:${esc(accent)}` : ''}">
-        <div class="ph-group-head">
+      return `${eventsHtml}<details class="ph-group" id="diag-${esc(node.id)}" style="--depth:${depth};${accent ? `--accent:${esc(accent)}` : ''}">
+        <summary class="ph-group-head">
+          <span class="ph-group-chevron" aria-hidden="true">&#9656;</span>
           <span class="ph-group-rank">${esc(node.rank)}</span>
           <h3 class="ph-group-title">${esc(node.name)}</h3>
           ${dateTag}
-        </div>
+        </summary>
         <div class="ph-group-body">${inner}</div>
-      </div>`;
+      </details>`;
     }
 
     const icon = node.icon ? iconSvg(node.icon, 'ph-card-icon') : '';
@@ -98,10 +99,10 @@
 
     const root = container.querySelector('#phyloTree');
     container.querySelector('#phExpandAll').addEventListener('click', () => {
-      root.querySelectorAll('details.ph-species-toggle').forEach((d) => { d.open = true; });
+      root.querySelectorAll('details.ph-species-toggle, details.ph-group').forEach((d) => { d.open = true; });
     });
     container.querySelector('#phCollapseAll').addEventListener('click', () => {
-      root.querySelectorAll('details.ph-species-toggle').forEach((d) => { d.open = false; });
+      root.querySelectorAll('details.ph-species-toggle, details.ph-group').forEach((d) => { d.open = false; });
     });
   }
 

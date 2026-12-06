@@ -671,6 +671,13 @@
         const attempt = () => {
           const el = document.getElementById(anchorId);
           if (!el) return;
+          // Diagram (and Field Guide species-toggle) anchors can now sit
+          // inside collapsed <details> - a collapsed ancestor has no layout
+          // box, so scrollIntoView on a hidden target is a no-op. Force every
+          // ancestor open first so the jump always lands somewhere visible.
+          for (let anc = el.closest('details'); anc; anc = anc.parentElement && anc.parentElement.closest('details')) {
+            anc.open = true;
+          }
           // A species-level Field Guide anchor lands on its <li> row inside
           // a family card - scrolling that row itself to the top leaves the
           // family card's own name/trait/differentia (sitting above the

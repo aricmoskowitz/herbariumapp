@@ -6,17 +6,17 @@
 // and no guide-status tag of any kind (there is no longer a distinction
 // between what's "in" the guide and what isn't - everything built is in).
 (function () {
-  const { esc, iconSvg, collectGroups } = window.Herb;
+  const { esc, iconSvg, collectGroups, starIconHtml, bindFavoriteToggles } = window.Herb;
 
   function speciesRowHtml(sp) {
-    return `<li id="sp-${esc(sp.id)}"><span class="common">${esc(sp.common)}</span><span class="sci">${sp.sci}</span></li>`;
+    return `<li id="sp-${esc(sp.id)}">${starIconHtml('species', sp.id, 'fav-star-sm')}<span class="sp-row-main"><span class="common">${esc(sp.common)}</span><span class="sci">${sp.sci}</span></span></li>`;
   }
 
   function familyCardHtml(family) {
     return `<article class="family-card" id="fam-${esc(family.id)}" data-family="${esc(family.name)}">
       <div class="card-top">
         <div class="fam-titles">
-          <h3 class="fam-name">${esc(family.name)}</h3>
+          <h3 class="fam-name">${esc(family.name)}${starIconHtml('family', family.id)}</h3>
           <div class="fam-common">${esc(family.common)}</div>
         </div>
         ${iconSvg(family.icon, 'leaf-icon')}
@@ -38,7 +38,7 @@
           ${iconSvg(group.icon, 'order-icon')}
           <div>
             <span class="fg-rank">${esc(group.rank)}</span>
-            <h2 class="order-name">${esc(group.name)}</h2>
+            <h2 class="order-name">${esc(group.name)}${starIconHtml('group', group.id)}</h2>
           </div>
         </div>
         <span class="plate">Plate No. ${plate}</span>
@@ -68,6 +68,7 @@
       <nav class="fg-jump">${built.map((g) => `<a href="#order-${esc(g.id)}" style="--accent:${esc(g.accent || '#c79a2b')}">${esc(g.name)}</a>`).join('')}</nav>
       <main>${built.map((g, i) => groupSectionHtml(g, i)).join('')}</main>
     `;
+    bindFavoriteToggles(container);
   }
 
   window.Herb = window.Herb || {};

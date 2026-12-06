@@ -39,14 +39,75 @@ window.Herb = (function () {
     return groups;
   }
 
+  // Favorites: a star toggle on species/family/group, kept purely on-device
+  // (localStorage) like the Discover "seen" set and the Field Log entries -
+  // no favorite ever gets written back into taxonomy.json, since it is a
+  // per-reader preference, not a shared fact about the plant.
+  const FAV_KEY = 'herbarium.favorites.v1';
+
+  function loadFavorites() {
+    try {
+      return JSON.parse(localStorage.getItem(FAV_KEY) || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveFavorites(map) {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify(map));
+    } catch (e) { /* storage unavailable (private browsing, quota) - favorites just won't persist */ }
+  }
+
+  function favKey(type, id) {
+    return `${type}:${id}`;
+  }
+
+  function isFavorite(type, id) {
+    return !!loadFavorites()[favKey(type, id)];
+  }
+
+  // Flips the star and returns the new boolean state.
+  function toggleFavorite(type, id) {
+    const map = loadFavorites();
+    const key = favKey(type, id);
+    const next = !map[key];
+    if (next) map[key] = true; else delete map[key];
+    saveFavorites(map);
+    return next;
+  }
+
+  function starIconHtml(type, id, extraClass) {
+    const fav = isFavorite(type, id);
+    return `<button type="button" class="fav-star${fav ? ' is-fav' : ''}${extraClass ? ` ${extraClass}` : ''}" `
+      + `data-fav-type="${esc(type)}" data-fav-id="${esc(id)}" `
+      + `aria-pressed="${fav}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}">&#9733;</button>`;
+  }
+
+  // Delegated click handler for any .fav-star button inside root - call once
+  // per rendered container. Flips localStorage state and the button's own
+  // look in place, with no full re-render needed.
+  function bindFavoriteToggles(root) {
+    root.addEventListener('click', (e) => {
+      const btn = e.target.closest('.fav-star');
+      if (!btn || !root.contains(btn)) return;
+      const { favType, favId } = btn.dataset;
+      const fav = toggleFavorite(favType, favId);
+      btn.classList.toggle('is-fav', fav);
+      btn.setAttribute('aria-pressed', String(fav));
+      btn.setAttribute('aria-label', fav ? 'Remove from favorites' : 'Add to favorites');
+    });
+  }
+
   function eventsRowHtml(events) {
     if (!events || !events.length) return '';
-    return `<div class="ph-event-row">${events
-      .map((e) => `<span class="ph-event-chip"><span class="ph-event-chip-date">${esc(e.date)}</span><span class="ph-event-chip-name">${esc(e.label)}</span></span>`)
-      .join('')}</div>`;
+    return events
+      .map((e) => `<div class="ph-event-band"><span class="ph-event-band-date">${esc(e.date)}</span><span class="ph-event-band-label">${esc(e.label)}</span></div>`)
+      .join('');
   }
 
   return {
     esc, iconSvg, walk, collectGroups, eventsRowHtml,
+    isFavorite, toggleFavorite, starIconHtml, bindFavoriteToggles,
   };
 })();

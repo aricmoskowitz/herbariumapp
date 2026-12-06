@@ -220,12 +220,24 @@ h2.order-name{ font-family:'Fraunces', serif; font-weight:600; font-size:clamp(2
 }
 .differentia b{ font-weight:700; }
 .species-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
-.species-list li{ font-size:13.5px; display:flex; justify-content:space-between; gap:10px; border-bottom:1px dotted rgba(36,48,31,0.25); padding-bottom:5px; }
+.species-list li{ font-size:13.5px; display:flex; align-items:center; gap:8px; border-bottom:1px dotted rgba(36,48,31,0.25); padding-bottom:5px; }
+.sp-row-main{ display:flex; justify-content:space-between; gap:10px; flex:1; min-width:0; }
 .species-list .common{ color:var(--ink); }
 .species-list .sci{ font-style:italic; color:var(--ink-soft); text-align:right; white-space:nowrap; }
 
+/* ---------- Favorites (species/family/group star toggle) ---------- */
+.fav-star{
+  display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  width:22px; height:22px; font-size:18px; line-height:1; vertical-align:middle;
+  margin-left:8px; padding:0; border:none; background:none; cursor:pointer;
+  color:rgba(199,154,43,0.4); transition:color 0.15s ease, transform 0.1s ease;
+}
+.fav-star:hover{ color:var(--gold-bright); transform:scale(1.15); }
+.fav-star.is-fav{ color:var(--gold-bright); }
+.fav-star-sm{ width:16px; height:16px; font-size:14px; margin-left:0; }
+
 @media (max-width:600px){
-  .species-list li{ flex-direction:column; gap:1px; }
+  .sp-row-main{ flex-direction:column; gap:1px; }
   .species-list .sci{ text-align:left; white-space:normal; }
   .fl-row{ flex-direction:column; gap:14px; }
   section.order{ padding:36px 16px 8px; }
@@ -271,15 +283,17 @@ h2.order-name{ font-family:'Fraunces', serif; font-weight:600; font-size:clamp(2
 }
 .ph-caveat b{ color:var(--gold-bright); font-weight:600; }
 
-.ph-event-row{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; margin:0 0 14px; }
-.ph-event-chip{
-  background:rgba(139,58,47,0.2); border:1px solid rgba(224,183,74,0.45); border-radius:3px;
-  padding:6px 12px; display:flex; align-items:baseline; gap:7px; white-space:nowrap;
+.ph-event-band{
+  display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+  background:linear-gradient(90deg, #5e2219, #a9791f 50%, #5e2219);
+  border-radius:3px; padding:6px 16px; margin:0 0 10px;
+  box-shadow:0 3px 8px -3px rgba(0,0,0,0.5);
 }
-.ph-event-chip-date{ font-family:'Space Mono', monospace; font-size:10px; font-weight:700; color:var(--gold-bright); }
-.ph-event-chip-name{ font-family:'Source Serif 4', serif; font-style:italic; font-size:11.5px; color:var(--card); }
+.ph-event-band-date{ font-family:'Space Mono', monospace; font-size:10px; font-weight:700; color:var(--card); letter-spacing:0.05em; white-space:nowrap; }
+.ph-event-band-label{ font-family:'Source Serif 4', serif; font-style:italic; font-size:11.5px; color:var(--card); opacity:0.92; }
 
 .ph-tree{ --depth:0; }
+details.ph-group{ display:block; }
 .ph-group{
   border:1px solid var(--line);
   border-left-width: max(2px, calc(5px - var(--depth) * 0.7px));
@@ -291,12 +305,22 @@ h2.order-name{ font-family:'Fraunces', serif; font-weight:600; font-size:clamp(2
   margin-bottom: max(8px, calc(16px - var(--depth) * 2px));
   scroll-margin-top:70px;
 }
+.ph-group:not([open]){ padding-bottom: max(9px, calc(15px - var(--depth) * 2px)); }
 .ph-group-head{
   display:flex; align-items:center; gap:9px; flex-wrap:wrap;
   margin-bottom: max(7px, calc(12px - var(--depth) * 1px));
   padding-bottom: max(6px, calc(9px - var(--depth) * 1px));
   border-bottom:1px solid var(--line);
+  cursor:pointer; list-style:none;
 }
+.ph-group-head::-webkit-details-marker{ display:none; }
+.ph-group-head::marker{ content:''; }
+.ph-group:not([open]) > .ph-group-head{ margin-bottom:0; padding-bottom:0; border-bottom:none; }
+.ph-group-chevron{
+  font-size:10px; line-height:1; color:var(--accent, var(--gold-bright)); flex-shrink:0;
+  transition:transform 0.15s ease; display:inline-block;
+}
+.ph-group[open] > .ph-group-head .ph-group-chevron{ transform:rotate(90deg); }
 .ph-group-rank{
   font-family:'Space Mono', monospace; font-size: max(7.5px, calc(9.5px - var(--depth) * 0.4px));
   letter-spacing:0.06em; text-transform:uppercase; color:var(--accent, var(--sage)); opacity:0.85;
@@ -309,6 +333,10 @@ h2.order-name{ font-family:'Fraunces', serif; font-weight:600; font-size:clamp(2
   gap: max(6px, calc(10px - var(--depth) * 0.6px));
   align-items:start;
 }
+/* Author rules win over the UA stylesheet's own details:not([open])
+   hiding rule, so the unconditional display:grid above would otherwise
+   leave a collapsed group's body visible - restate the hide explicitly. */
+details.ph-group:not([open]) > .ph-group-body{ display:none; }
 .ph-group-body > .ph-group{ grid-column:1 / -1; }
 
 .ph-card{
